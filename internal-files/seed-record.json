@@ -1,0 +1,129 @@
+{
+  "repoName": "page-creatorcrm",
+  "lane": "page",
+  "productName": "CreatorCRM",
+  "displayTitle": "CreatorCRM - Influencer Deal Manager",
+  "sourceFolder": "nestlancer-documentation/projects/49-creatorcrm",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "CreatorCRM - Influencer Deal Manager",
+    "description": "Creators lose deal deadlines in DMs. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Brand deal pipeline, deliverable tracker, auto invoice.",
+    "intendedBuyer": "Creator / Talent Manager",
+    "clientAccount": null,
+    "category": "marketing",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 13000,
+      "proposedPaise": 1300000,
+      "minPaise": 1300000,
+      "maxPaise": 1300000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Track one creator's brand deals on a fixed pipeline.",
+      "F2: Record deliverables and deadlines.",
+      "F3: Show reminders for upcoming commitments.",
+      "F4: Generate basic invoice PDF from approved deal amount."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 13000,
+    "totalPaise": 1300000,
+    "pilotLabel": "single-business MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 2600,
+        "unitPricePaise": 260000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 7150,
+        "unitPricePaise": 715000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 1950,
+        "unitPricePaise": 195000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 1300,
+        "unitPricePaise": 130000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 6500,
+        "paise": 650000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 6500,
+        "paise": 650000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Talent-agency tenancy, social analytics, eSign, automatic payment collection. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed CreatorCRM pilot for Creator / Talent Manager",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "No fabricated testimonials or brand logos.",
+      "Invoice tax fields need accountant approval.",
+      "Calendar access optional later."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
