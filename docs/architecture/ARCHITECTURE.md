@@ -1,40 +1,51 @@
 # Architecture — CreatorCRM
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹28,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹28,500 envelope realistic. The list originally suggests: `Next.js, Node.js, Notion-like board, Razorpay`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → deal, deliverable, invoice → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and a PDF-rendering library.** Modules: creator identity → fixed deal pipeline/stage history → deliverables/deadlines → in-app reminder projection → invoice approval/version/PDF → audit. Every mutation passes server-side validation and creator-scope authorization. No payment collection, calendar, eSign, social analytics or external messaging module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: deal/stage action → deliverable/deadline → in-app reminder → approved invoice data → PDF/record. Reminders are computed from saved deadlines; no external send occurs. Invoice generation is idempotent and versioned.
 
-## Conceptual data model
-- `Deal(brand,feePaise,stage)`
-- `Deliverable(dealId,dueAt,status)`
-- `Invoice(dealId,number,totalPaise,status)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Deal(id,businessId,brandName,amountMinor,currency,stage,lostReason,version)` — Creator read/write; Worker read.
+- `StageEvent(id,dealId,fromStage,toStage,reason,actor,createdAt)` — Creator read; service append.
+- `Deliverable(id,dealId,title,dueAt,timeZone,status,notes,version)` — Creator read/write; Worker read.
+- `Reminder(id,deliverableId,leadTimeRule,status,snoozedUntil,computedAt)` — Creator read/dismiss/snooze; Worker create/update. Unique deliverable + lead-time rule.
+- `Invoice(id,dealId,invoiceNumber,status,approvedBy,currentVersion)` — Creator read/write/approve; Worker read/render. Unique creator + invoice number.
+- `InvoiceVersion(id,invoiceId,version,templateVersion,amountMinor,currency,taxFields,pdfKey,createdAt)` — Creator read; Worker create. Unique invoice + version.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Creator read; service append.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Money is integer minor units with currency. Stage and invoice history are append-only/versioned. Exact constraints/retention are implemented after CC-01 to CC-07 close.
 
 ## State flow and invariants
+
 `lead → negotiating → agreed → delivering → invoiced → paid_or_lost`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Deal creation starts `lead`; only approved forward/backward transitions are allowed with reason.
+- `agreed` requires approved amount/currency; entering `delivering` enables deliverables/deadlines.
+- Invoice generation is allowed only from the approved eligible stage and moves `delivering → invoiced` after a successful PDF/record; failure leaves the prior stage.
+- Manual payment: `invoiced → paid_or_lost` with `paid`; lost: allowed non-terminal stage → `paid_or_lost` with `lost` and reason. No payment collection occurs.
+- Reminder state is separate from deal/deliverable state. Completing/dismissing/snoozing does not change deal stage.
+- Re-generating the same invoice version is idempotent; edits create a new version and preserve prior PDF evidence.
+
+Reject invalid transitions and stale versions. A failed save/render leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-creator scope. Every deal, deliverable, reminder and invoice query checks creator ownership; anonymous access is denied.
+- Use one maintained operator auth mechanism with secure sessions. Worker may compute reminders/render PDFs but cannot approve amounts, change stages or mark paid.
+- Validate amounts/currency, dates/time zones, stage transitions, invoice fields and template versions; parameterize database access.
+- Store invoice PDFs privately and serve authorized downloads. Record audit for stage, deliverable, reminder, invoice and denied attempts.
+- Use synthetic deals until production approval. Agree invoice retention/backup and accountant-approved fields before live invoices.
 
 ## Product-specific safety / design decisions
-- No fabricated testimonials or brand logos.
-- Invoice tax fields need accountant approval.
-- Calendar access optional later.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- No automatic payment collection, eSign, calendar sync or external reminder send.
+- Invoice PDFs use approved amount/tax/disclaimer fields; no statutory tax-compliance claim is made without accountant approval.
+- Money uses integer minor units and approved rounding.
+- Invoice generation is idempotent and versioned; prior evidence is not silently overwritten.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.

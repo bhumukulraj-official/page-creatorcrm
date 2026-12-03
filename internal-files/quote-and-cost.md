@@ -28,8 +28,14 @@ Quote line items on the studio API use rupees.
 Talent-agency tenancy, social analytics, eSign, automatic payment collection. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| CC-01 stage names/transitions/terminal paid-lost rules | Client creator | Open — blocker | M1; blocks pipeline |
+| CC-02 deliverable statuses/deadlines/time zone/overdue | Client creator | Open — blocker | M1; blocks deliverables/reminders |
+| CC-03 in-app reminder lead/snooze/repeat rules | Client creator | Open — blocker | M1; blocks reminders |
+| CC-04 currency/precision/rounding/invoice-eligible stage | Client creator + accountant | Open — blocker | M1; blocks invoices |
+| CC-05 invoice numbering/tax fields/accountant approval | Client creator + accountant | Open — blocker | M2; blocks invoice |
+| CC-06 PDF template/download/retention/versioning | Client creator | Open — blocker | M2; blocks PDF |
+| CC-07 deal/deliverable fixtures, acceptance signatory and retention | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| CC-08 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

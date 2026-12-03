@@ -1,33 +1,36 @@
 # Testing and acceptance — CreatorCRM
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use synthetic brands, deals, deliverables and accountant-approved invoice fixtures. Every case needs fixture, environment, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Track one creator's brand deals on a fixed pipeline | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Record deliverables and deadlines | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Show reminders for upcoming commitments | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Generate basic invoice PDF from approved deal amount | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `lead → negotiating → agreed → delivering → invoiced → paid_or_lost` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one deal cannot corrupt related deliverable records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- No fabricated testimonials or brand logos.
-- Invoice tax fields need accountant approval.
-- Calendar access optional later.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| CC-F1-P / CC-F1-F | Fixed pipeline | **Pass:** the creator creates a deal and moves it through approved stages with amount/currency and history. | **Fail:** invalid amount or transition leaves the prior stage unchanged; terminal paid/lost behavior is enforced; worker/anonymous cannot edit or read another creator's pipeline. |
+| CC-F2-P / CC-F2-F | Deliverables/deadlines | **Pass:** the creator adds valid deliverables/due dates/statuses to the correct deal and sees them in the checklist. | **Fail:** invalid date/status or stale deal leaves the prior checklist unchanged; worker/anonymous cannot edit; cross-creator access is denied. |
+| CC-F3-P / CC-F3-F | In-app reminders | **Pass:** an eligible upcoming/overdue deliverable creates one in-app reminder under the lead-time/time-zone rule; dismiss/snooze works as approved. | **Fail:** completed/ineligible items do not remind; invalid schedule is visible for correction; no email/WhatsApp is sent; duplicate computation does not duplicate reminders; anonymous is denied. |
+| CC-F4-P / CC-F4-F | Invoice PDF | **Pass:** an eligible approved deal generates the expected PDF/record with unique number, amount/tax fields, template/version and disclaimer. | **Fail:** missing approval/fields or render failure leaves the deal unchanged and retryable; retry does not duplicate invoice/number; worker cannot approve/mark paid; anonymous/cross-creator access is denied. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, money and version checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including allowed backward moves, lost deals and manual paid marking.
+- Hand-check amount precision, currency rounding and tax/disclaimer fields against the accountant-approved fixture.
+- Generate the same invoice version twice and confirm one invoice/number/PDF; an edit creates a new version and preserves prior evidence.
+- Verify reminder lead time, time zone, snooze/dismiss and overdue repeat behavior independently of deal state.
+
+## Security and operational checks
+
+- Anonymous/cross-creator users cannot read deals, deliverables, reminders or invoices; worker cannot approve amounts/stages/payments.
+- Invoice PDFs and logs contain only approved fields; retention and numbering are verified.
+- Staging smoke, backup restore and one representative deal/deliverable/reminder/invoice verification are recorded before M3.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, cross-creator access, invoice-integrity or data-loss defect is accepted. The creator/accountant approves F1–F4, stage/currency/tax/PDF rules and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, result, timestamp and reviewer |
+| Pipeline/reminder evidence | Stage/transition, deliverable/due rule and reminder result |
+| Invoice evidence | Invoice number/version, amount/tax/rounding, PDF result and retry evidence |
+| Handover | Accepted limitations, retention owner and client signatory |
