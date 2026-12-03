@@ -23,8 +23,8 @@ Brand deal pipeline, deliverable tracker, auto invoice.
 - **F4:** Generate basic invoice PDF from approved deal amount.
 
 ## Budget the request would carry
-- Proposed: ₹13,000
-- Same amount in paise for `POST /requests`: 1300000
+- Proposed: ₹28,500
+- Same amount in paise for `POST /requests`: 2850000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

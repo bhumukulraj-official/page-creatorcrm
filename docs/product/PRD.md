@@ -1,6 +1,6 @@
 # Product requirements — CreatorCRM
 
-Status: approved for build. Budget envelope: ₹13,000.
+Status: approved for build. Budget envelope: ₹28,500.
 
 ## Business problem
 Creators lose deal deadlines in DMs. The original business claims are supplied assumptions, not independently validated market statistics.
